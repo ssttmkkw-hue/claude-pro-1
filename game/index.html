@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>零点之前</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=ZCOOL+QingKe+HuangYou&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a suspense game, night-time dread, restrained text
+   IDEA the same harbour street you see from the window every morning, and a flip clock counting to 23:59
+   PICTURE a cross-section of the old street whose sky moves from dawn to night; the five buildings are the five places
+   COLOUR deep harbour blue ground, sodium-lamp orange leads, alarm red only for the countdown and the blast, mint for clues
+   TYPE ZCOOL QingKe HuangYou for titles and clock + Noto Sans SC for text
+   LAYOUT laptop: top bar with clock, full-width street, then scene + dialogue left and notebook right; phone: stacked */
+:root{color-scheme:dark;--bg:#0a1328;--pan:#111d3a;--pan2:#0d1830;--line:#24345e;--ink:#e9eefb;--mute:#93a1c4;--amber:#ffa940;--red:#ff4a3d;--mint:#5fe0b5}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;overflow-x:clip}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--pan);border-radius:10px;padding:10px 14px;min-height:44px}
+button:hover:not(:disabled){border-color:var(--amber)}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+button:disabled{opacity:.45;cursor:not-allowed}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;padding:12px max(3vw,16px);background:#070e20;border-bottom:1px solid var(--line)}
+.brand h1{font:400 34px/1 "ZCOOL QingKe HuangYou",sans-serif;margin:0;color:var(--amber)}
+.brand span{color:var(--mute);font-size:14px}
+.clock{display:flex;align-items:center;gap:14px;flex:1;min-width:240px}
+#clock{font:400 44px/1 "ZCOOL QingKe HuangYou",monospace;color:var(--amber);background:#000;border-radius:8px;padding:6px 12px;letter-spacing:.04em;font-variant-numeric:tabular-nums}
+.bar{flex:1;height:8px;background:#1b2747;border-radius:4px;overflow:hidden;max-width:420px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--amber),var(--red));width:0}
+#left{font-size:14px;color:var(--mute);white-space:nowrap}
+#left b{color:var(--red);font-weight:700}
+.meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.chip{font-size:13px;border:1px solid var(--line);border-radius:99px;padding:4px 10px;color:var(--mute);white-space:nowrap}
+.chip.on{color:var(--mint);border-color:color-mix(in srgb,var(--mint) 50%,transparent)}
+.ghost{background:none;font-size:14px;min-height:36px;padding:6px 12px}
+.scene{background:#050a18;line-height:0}
+#sky{width:100%;height:auto;aspect-ratio:1200/320;max-height:340px;display:block;margin:0 auto}
+#sky .b{cursor:pointer}
+#sky .b:hover{filter:brightness(1.18)}
+#sky text{font-family:"Noto Sans SC",sans-serif}
+.bob{animation:bob 1.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-6px)}}
+.travel{display:flex;flex-wrap:wrap;gap:8px;padding:12px max(3vw,16px);background:#070e20;border-bottom:1px solid var(--line)}
+.travel button{flex:1 1 120px;display:flex;flex-direction:column;align-items:center;gap:0;line-height:1.3}
+.travel button small{color:var(--mute);font-size:13px}
+.travel button.cur{border-color:var(--amber);background:color-mix(in srgb,var(--amber) 14%,var(--pan))}
+.grid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:18px;padding:18px max(3vw,16px) 40px;max-width:1320px;margin:0 auto}
+.stage{display:flex;flex-direction:column;gap:12px}
+.here{background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:16px}
+.here h2{font:400 30px/1.1 "ZCOOL QingKe HuangYou",sans-serif;margin:0 0 4px;color:var(--amber)}
+.here p{margin:0 0 12px;color:var(--mute)}
+.people{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}
+.person{display:flex;align-items:center;gap:10px;text-align:left;padding:8px 12px 8px 8px}
+.person.sel{border-color:var(--amber);background:color-mix(in srgb,var(--amber) 12%,var(--pan))}
+.ava{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font:400 24px/1 "ZCOOL QingKe HuangYou",sans-serif;color:#0a1328;flex:none}
+.person b{display:block;font-size:15px}
+.person small{color:var(--mute);font-size:13px}
+.dots{letter-spacing:2px;color:var(--amber);font-size:12px}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.feed{background:var(--pan2);border:1px solid var(--line);border-radius:14px;padding:14px;height:min(52vh,460px);overflow-y:auto;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:88%}
+.msg p{margin:0;white-space:pre-wrap}
+.msg.sys{color:var(--mute);font-size:15px;max-width:100%}
+.msg.sys time{color:var(--amber);font-size:13px;margin-right:6px;font-variant-numeric:tabular-nums}
+.msg.me{align-self:flex-end;background:#1e3260;border-radius:12px 12px 2px 12px;padding:8px 12px}
+.msg.me b{display:none}
+.msg.npc{background:var(--pan);border:1px solid var(--line);border-radius:12px 12px 12px 2px;padding:8px 12px}
+.msg.npc b{font-size:13px;color:var(--amber);display:block}
+.msg.npc em{font-style:normal;color:var(--mute);font-weight:400;margin-left:8px}
+.msg.clue{max-width:100%;border:1px dashed var(--mint);color:var(--mint);border-radius:10px;padding:8px 12px;font-size:15px}
+.msg.loop{max-width:100%;text-align:center;color:var(--red);font:400 20px/1.2 "ZCOOL QingKe HuangYou",sans-serif;padding:6px 0;border-bottom:1px solid var(--line)}
+.say{background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:12px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;align-items:center}
+.chips span{color:var(--mute);font-size:13px;flex:none}
+.chips button{flex:none;font-size:13px;min-height:32px;padding:4px 10px;border-radius:99px;color:var(--mint)}
+#sayForm{display:flex;gap:8px}
+#sayIn{flex:1;font-size:16px;background:var(--pan2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px}
+#sayBtn{background:var(--amber);color:#1a1000;border-color:var(--amber);font-weight:700;white-space:nowrap}
+.side{display:flex;flex-direction:column;gap:14px}
+.card{background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:16px}
+.card h3{font:400 22px/1.2 "ZCOOL QingKe HuangYou",sans-serif;margin:0 0 4px;color:var(--ink)}
+.card h3 small{font:14px "Noto Sans SC",sans-serif;color:var(--mint);margin-left:6px}
+.hint{color:var(--mute);font-size:14px;margin:0 0 10px}
+.clues,.sights{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.clues li{border-left:3px solid var(--mint);padding:4px 0 4px 10px;font-size:15px}
+.clues li b{display:block;color:var(--mint);font-size:15px}
+.clues li.new b::after{content:"本轮新发现";font-size:12px;color:#0a1328;background:var(--mint);border-radius:4px;padding:0 5px;margin-left:6px;font-weight:500}
+.clues li.lock{border-color:var(--line);color:var(--mute)}
+.sights li{font-size:14px;color:var(--mute)}
+.sights li b{color:var(--ink);font-weight:500;margin-right:6px}
+#wallIn{width:100%;font-size:16px;background:var(--pan2);border:1px solid var(--line);border-radius:10px;padding:10px;resize:vertical;margin-bottom:8px}
+.wallout{margin-top:10px;font-size:15px}
+.wallout .score{font:400 22px/1 "ZCOOL QingKe HuangYou",sans-serif;color:var(--amber)}
+.modal{position:fixed;inset:0;background:rgba(3,6,15,.86);display:grid;place-items:center;padding:16px;z-index:10;overflow-y:auto}
+.modal[hidden]{display:none}
+.box{background:var(--pan);border:1px solid var(--line);border-radius:18px;padding:clamp(20px,4vw,36px);max-width:620px;width:100%}
+.box h2{font:400 clamp(34px,6vw,52px)/1.05 "ZCOOL QingKe HuangYou",sans-serif;margin:0 0 14px;color:var(--amber)}
+.box.boom h2{color:var(--red)}
+.box p{white-space:pre-wrap;margin:0 0 12px}
+.box ul{margin:0 0 14px;padding-left:20px}
+.box .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.box .go{background:var(--amber);color:#1a1000;border-color:var(--amber);font-weight:700}
+.flash{animation:flash 1.6s ease-out}
+@keyframes flash{0%{background:#fff}25%{background:#ffd27a}100%{background:rgba(3,6,15,.86)}}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}.feed{height:min(56vh,440px)}}
+@media(max-width:600px){#clock{font-size:34px}.brand h1{font-size:28px}.travel button{flex:1 1 30%;padding:8px 6px}.msg{max-width:96%}}
+@media(prefers-reduced-motion:reduce){.bob,.flash{animation:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><h1>零点之前</h1><span id="loopNo">第 1 次循环 · 12月31日</span></div>
+  <div class="clock"><span id="clock">07:00</span><div class="bar"><i id="dayBar"></i></div><span id="left"></span></div>
+  <div class="meta"><span id="aiChip" class="chip">AI 连接中…</span><button id="helpBtn" class="ghost" type="button">玩法</button><button id="resetBtn" class="ghost" type="button">清空记忆</button></div>
+</header>
+<section class="scene"><svg id="sky" viewBox="0 0 1200 320" preserveAspectRatio="xMidYMid meet" role="img" aria-label="临港老街街景，点击建筑前往"></svg></section>
+<nav class="travel" id="travel" aria-label="前往地点"></nav>
+<main class="grid">
+  <section class="stage">
+    <div class="here">
+      <h2 id="locName">出租屋</h2>
+      <p id="locDesc"></p>
+      <div id="people" class="people"></div>
+      <div class="acts"><button id="searchBtn" type="button">调查这里 · 30分钟</button><button id="waitBtn" type="button">原地等待 · 1小时</button></div>
+    </div>
+    <div id="feed" class="feed" aria-live="polite"></div>
+    <div class="say">
+      <div id="chips" class="chips"></div>
+      <form id="sayForm"><input id="sayIn" autocomplete="off" maxlength="200" placeholder="这里没有人可以说话"><button id="sayBtn" type="submit">说 · 10分钟</button></form>
+    </div>
+  </section>
+  <aside class="side">
+    <div class="card"><h3>记忆笔记本 <small id="clueCount"></small></h3><p class="hint">循环会重置一切，只有记在这里的东西会跟着你回去。和人说话时，点上方的线索标签可以直接提起它。</p><ul id="clues" class="clues"></ul></div>
+    <div class="card"><h3>行踪记录</h3><p class="hint">你亲眼见到某人在某处的时间段，跨循环保留。</p><ul id="sights" class="sights"></ul></div>
+    <div class="card" id="wallCard"><h3>推理墙</h3><p class="hint">用自己的话写下推理：谁干的、为什么、怎么阻止。AI 会判断你离真相有多远，但不会直接告诉你答案。不花游戏时间。</p><textarea id="wallIn" rows="3" placeholder="例如：仓库里藏着危险品，有人想……"></textarea><button id="wallBtn" type="button">提交推理</button><div id="wallOut" class="wallout"></div></div>
+  </aside>
+</main>
+<div id="modal" class="modal" hidden><div class="box" id="mbox" role="dialog" aria-modal="true"></div></div>
+<script>
+{
+const KEY='lingdian-v1';
+const START=420,END=1439,TRAVEL=30,TALK=10,SEARCH=30,WAIT=60;
+const $=id=>document.getElementById(id);
+const fmt=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+const clamp=v=>Math.max(0,Math.min(3,v));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const CLUES={
+  c_package:{t:'三天前的包裹',d:'三天前你往码头3号仓库送过一个死沉的包裹，签收人只写了一个潦草的「许」字。',ask:'三天前我往3号仓库送过一个包裹，签收人姓许。'},
+  c_noise:{t:'仓库的怪声',d:'周姨说最近半夜码头3号仓库总有怪声，还有生面孔进进出出。',ask:'听说3号仓库最近半夜有怪声？'},
+  c_jie_job:{t:'阿杰的夜班',d:'周姨的儿子阿杰在3号仓库值夜班，他跟周姨说「过了今晚就有钱了」。',ask:'听说阿杰在3号仓库值夜班，还说过了今晚就有钱了？'},
+  c_jie_debt:{t:'阿杰的赌债',d:'阿杰欠了一大笔赌债，周姨偷偷拿养老钱替他还过一部分。',ask:'阿杰是不是欠了赌债？周姨拿养老钱替他还过。'},
+  c_truck:{t:'22:00的货车',d:'有人给了阿杰两万块，让他今晚22:00打开仓库后门，放一辆货车进去，不许多问。',ask:'今晚十点，有人花钱让你开后门放一辆货车进仓库，对吧？'},
+  c_xu:{t:'幕后的许老板',d:'花钱收买阿杰的是港兴物流的许老板，3号仓库就是他租的。',ask:'这事背后是港兴物流的许老板。'},
+  c_chem:{t:'印着骷髅的铁桶',d:'运进仓库的是几十个印着骷髅和火焰标志的化学品桶，气味刺鼻。',ask:'仓库里运进去的是印着骷髅和火焰的化学品桶。'},
+  c_bankrupt:{t:'港兴物流快破产了',d:'港兴物流拖欠工资三个月，银行在催贷款，许老板到处找钱。',ask:'港兴物流欠薪欠贷，快破产了吧？'},
+  c_policy:{t:'三千万火灾保单',d:'许老板给3号仓库买了保额三千万的火灾险，今天中午十二点刚生效。',ask:'3号仓库刚买了三千万的火灾险，今天中午生效。'},
+  c_inspect:{t:'紧急检查权',d:'港务局安全员苏晴说：只要有危险品违规存放的实证，加上明确的责任人，她当晚就能申请紧急检查。',ask:'你说过，只要有实证和责任人，就能申请紧急检查。'},
+  c_deja:{t:'苏晴的既视感',d:'苏晴说她今天总觉得每件事都发生过一次……她是不是也在循环？',ask:'你是不是觉得，今天好像已经过过一遍？'}
+};
+const ORDER=Object.keys(CLUES);
+
+const LOCS=[
+  {id:'home',name:'出租屋',desc:'你租住的老公寓四楼。隔壁住着周姨的儿子阿杰，墙薄得能听见他打呼。'},
+  {id:'diner',name:'周记粥铺',desc:'老街口的粥铺，从早开到晚。蒸笼的白气里飘着葱油香。'},
+  {id:'port',name:'港务大楼',desc:'灰色的六层办公楼。三楼是港务局安全办，五楼挂着「港兴物流」的牌子。'},
+  {id:'bar',name:'海潮酒吧',desc:'霓虹灯坏了一半的小酒吧，白天也拉着窗帘，里屋有人在打牌。'},
+  {id:'wh',name:'3号仓库',desc:'码头尽头的老仓库，铁门上了锁。再往前就是海。'}
+];
+const LOC=Object.fromEntries(LOCS.map(l=>[l.id,l]));
+
+const NPCS={
+  zhou:{name:'周姨',role:'粥铺老板娘',color:'#ff9b6b',trust0:1,
+    sched:[[420,1200,'diner'],[1200,1440,'wh']],
+    persona:'62岁，周记粥铺老板娘。热心、爱唠叨、嘴上不饶人但心软，喜欢管年轻人叫「小伙子」。一个人把儿子阿杰拉扯大，最放心不下的就是他。今晚八点后她会提着保温桶去码头给值夜班的阿杰送夜宵。',
+    secrets:[
+      {id:'c_noise',req:()=>true,kw:['仓库','码头','怪','最近','夜里','半夜'],line:'你说码头那个3号仓库啊？最近半夜老有咣当咣当的声音，还有几个生面孔进进出出，看着就不像好人。'},
+      {id:'c_jie_job',req:(k,t)=>t>=1,kw:['儿子','阿杰','孩子','家里','夜班'],line:'我家阿杰就在3号仓库值夜班。前两天他神神秘秘跟我说：「妈，过了今晚就有钱了。」我这心里一直不踏实。'},
+      {id:'c_jie_debt',req:(k,t)=>t>=2&&k.c_jie_job,kw:['钱','债','赌','借','还'],line:'……你可别往外说。阿杰欠了人家一屁股赌债，上个月有人追到铺子里来，我把养老钱都拿出来了，还不够。'}
+    ],
+    decisions:[],
+    idle:['要不要来碗皮蛋瘦肉粥？跨年夜，给你多加个蛋。','小伙子，跨年夜还送快递啊？','哎哟忙死了，有话快说。']},
+  jie:{name:'阿杰',role:'仓库夜班保安',color:'#5bc0eb',trust0:0,
+    sched:[[420,720,'home'],[720,1080,'bar'],[1080,1440,'wh']],
+    persona:'28岁，周姨的儿子，码头3号仓库的夜班保安，和玩家住同一栋楼。嘴硬、暴躁、好面子，其实心里怕得要死。上午在出租屋补觉（被吵醒会很凶），中午到傍晚在海潮酒吧喝酒打牌，六点后在仓库门口值班。他心里藏着一件今晚要做的亏心事，没被说中之前绝不承认。他很爱他妈，只是嘴上不说。',
+    secrets:[
+      {id:'c_truck',req:(k,t)=>k.c_jie_job&&t>=1,kw:['今晚','有钱','钱','开门','后门','货车'],line:'……行吧，算你狠。有人给了我两万，让我今晚十点把仓库后门打开，放一辆货车进去。别的不让问，我也不想知道。'},
+      {id:'c_chem',req:(k,t)=>k.c_truck&&t>=3,kw:['货','箱','桶','运','东西','里面'],line:'上礼拜他们先拉过一车来，我偷偷瞄了一眼……一桶一桶的，上面印着骷髅头和火苗，味道冲得我头疼了一晚上。'},
+      {id:'c_xu',req:k=>k.c_truck&&k.c_jie_debt,kw:['谁','老板','债','赌','你妈','周姨','许'],line:'……是许老板，港兴物流那个。他说帮他办这一回，我欠的钱他全包了。仓库本来就是他租的。'}
+    ],
+    decisions:[
+      {id:'refuse_door',req:k=>k.c_xu&&k.c_jie_debt,kw:['妈','周姨','别开','不要开','夜宵'],desc:'答应今晚不给货车开后门',line:'……我妈今晚要来送夜宵？……行，那门我不开了。钱我不要了。'}
+    ],
+    idle:['你谁啊？有事说事。','别烦我。','……看什么看？']},
+  xu:{name:'许老板',role:'港兴物流老板',color:'#e0b84a',trust0:0,
+    sched:[[540,1020,'port'],[1020,1260,'bar'],[1260,1440,'wh']],
+    persona:'许国栋，52岁，港兴物流老板，3号仓库是他租的。圆滑、客气、说话滴水不漏，喜欢叫人「小兄弟」。被戳到痛处会先装糊涂，再不动声色地威胁。他打算今晚让仓库「意外起火」骗保，自以为不会伤到人；他不知道、也不愿去想那些化学品会把整条街炸平。在被铁证逼到墙角之前，他绝不承认任何事。白天在港务大楼五楼办公室，五点到九点在海潮酒吧，九点后去仓库盯着。',
+    secrets:[],
+    decisions:[
+      {id:'call_off',req:k=>k.c_policy&&k.c_chem&&k.c_xu,kw:['保险','化学','炸','警察','自首','阿杰'],desc:'被证据击垮，取消今晚的计划',line:'……你到底是什么人？……好，好。我让他们把货拉走。今晚什么都不会发生。'}
+    ],
+    idle:['小兄弟，我很忙，有事找我秘书。','跨年夜嘛，开开心心的。','呵呵，你这话我听不懂。']},
+  su:{name:'苏晴',role:'港务局安全员',color:'#7bd389',trust0:0,
+    sched:[[480,1080,'port'],[1080,1320,'diner']],
+    persona:'31岁，港务局安全员。冷静、较真、只认证据，说话简短。她早就怀疑码头3号仓库违规存放东西，但一直抓不到把柄。白天在港务大楼三楼安全办，傍晚六点到十点在周记粥铺吃饭看文件。奇怪的是，她今天总有一种强烈的既视感，好像这一天已经过过很多遍。',
+    secrets:[
+      {id:'c_inspect',req:()=>true,kw:['检查','仓库','安全','举报','管','证据'],line:'我是港务局安全员。只要有危险品违规存放的实证，再加上明确的责任人，我今晚就能申请紧急检查。'},
+      {id:'c_bankrupt',req:(k,t)=>t>=1,kw:['许','港兴','物流','老板','公司'],line:'港兴物流？欠了工人三个月工资，银行也在催贷款。许国栋最近到处找钱。'},
+      {id:'c_deja',req:(k,t)=>t>=2,kw:['奇怪','见过','以前','循环','一遍','重复','今天'],line:'说出来你可能不信……今天从早上起，我总觉得每件事都发生过一次。连你现在说的话，都好像听过。'}
+    ],
+    decisions:[
+      {id:'inspect',req:k=>k.c_chem&&(k.c_xu||k.c_policy),kw:['化学','危险','桶','骷髅','许','保险','检查'],desc:'相信玩家的证据，立刻申请对3号仓库的紧急检查',line:'化学品、责任人、时间都对得上……我马上打电话申请紧急检查，通知派出所和消防。'}
+    ],
+    idle:['有事？','我在忙，长话短说。','你是送快递的？我没有快递。']}
+};
+
+const TRUTH='港兴物流老板许国栋的公司濒临破产（欠薪、欠贷）。他给码头3号仓库买了三千万火灾险，今天中午生效。他花两万收买欠赌债的仓库夜班保安阿杰（周姨的儿子），让他今晚22:00打开后门，运进一批印着骷髅和火焰标志的化学品桶，打算制造「意外火灾」骗保。他不知道这些化学品会在23:59引发大爆炸，炸毁整条老街；周姨那时正在仓库门口给阿杰送夜宵。阻止方法：拿到化学品的证据，再加上许老板或保单的证据，在22:00前说服港务局安全员苏晴申请紧急检查；或者带着保单、化学品、阿杰证词当面击垮许老板。';
+
+let M,S,aiState='pending',sampleFn=null;
+
+function load(){try{M=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){M=null} if(!M||typeof M!=='object'||!M.known)M={loops:1,known:{},sights:{},done:false,intro:false}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(M))}catch(e){}}
+function newLoop(){S={t:START,loc:'home',talk:null,trust:{},hist:{},said:{},door:false,found:[],busy:false,over:false};for(const id in NPCS){S.trust[id]=NPCS[id].trust0;S.hist[id]=[];S.said[id]=[]}}
+function where(id,t){for(const [a,b,l] of NPCS[id].sched)if(t>=a&&t<b)return l;return null}
+function present(loc,t){return Object.keys(NPCS).filter(id=>where(id,t)===loc)}
+function sight(){for(const id of present(S.loc,S.t)){const r=M.sights[id]||(M.sights[id]={});const v=r[S.loc];r[S.loc]=v?[Math.min(v[0],S.t),Math.max(v[1],S.t)]:[S.t,S.t]}save()}
+
+function feed(kind,text,who,mood){
+  const d=document.createElement('div');d.className='msg '+kind;
+  if(kind==='sys'){const tm=document.createElement('time');tm.textContent=fmt(S.t);d.append(tm)}
+  if(who){const b=document.createElement('b');b.textContent=who;if(mood){const m=document.createElement('em');m.textContent=mood;b.append(m)}d.append(b)}
+  const p=document.createElement(kind==='sys'?'span':'p');p.textContent=text;d.append(p);
+  $('feed').append(d);$('feed').scrollTop=$('feed').scrollHeight;return d;
+}
+function learn(id){
+  if(!CLUES[id])return;
+  if(!M.known[id]){M.known[id]=true;S.found.push(id);save();feed('clue','新线索：'+CLUES[id].t+'。'+CLUES[id].d)}
+}
+
+const EVENTS=[
+  {t:720,loc:'home',text:'隔壁的门砰地一响，阿杰骂骂咧咧地出门了。'},
+  {t:1200,loc:'diner',text:'周姨盛了一保温桶的粥，解下围裙：「我给阿杰送夜宵去。」'},
+  {t:1320,loc:'wh',text:'一辆没挂牌照的货车熄了灯，慢慢倒进仓库后门。',cond:()=>!S.door},
+  {t:1320,loc:'wh',text:'一辆货车停在后门外，喇叭按个不停。阿杰抱着胳膊站在门口，没动。',cond:()=>S.door},
+  {t:1380,loc:'*',text:'远处广场传来跨年晚会的试音声，有人在喊「还有一小时」。'}
+];
+function spend(m,quiet){
+  const before=S.t,prev=present(S.loc,before);
+  S.t=Math.min(END,S.t+m);
+  if(S.t>=END){render();boom();return false}
+  if(!quiet){
+    const now=present(S.loc,S.t);
+    for(const id of prev)if(!now.includes(id))feed('sys',NPCS[id].name+'离开了。');
+    for(const id of now)if(!prev.includes(id))feed('sys',NPCS[id].name+'来了。');
+    if(S.talk&&!now.includes(S.talk))S.talk=null;
+    for(const e of EVENTS)if(before<e.t&&S.t>=e.t&&(e.loc===S.loc||e.loc==='*')&&(!e.cond||e.cond()))feed('sys',e.text);
+  }
+  sight();render();return true;
+}
+function extra(){
+  const t=S.t,L=S.loc;let x='';
+  if(L==='wh'){
+    if(t>=1320&&!S.door)x+='后门半开着，一辆货车已经倒了进去，里面有人在搬东西。';
+    else if(t>=1320&&S.door)x+='后门紧闭，一辆货车堵在路边。';
+    if(where('zhou',t)==='wh')x+='周姨提着保温桶站在铁门边，正跟阿杰说着什么。';
+  }
+  if(L==='home'&&t<720)x+='隔壁传来阿杰的呼噜声。';
+  return x;
+}
+function arrive(){
+  const L=LOC[S.loc];feed('sys','你来到'+L.name+'。'+extra());
+  const ps=present(S.loc,S.t);
+  feed('sys',ps.length?ps.map(id=>NPCS[id].name).join('、')+'在这里。':'这里没有可以说话的人。');
+  S.talk=ps.length===1?ps[0]:null;sight();render();
+}
+function travel(id){
+  if(S.busy||S.over||id===S.loc)return;
+  if(!spend(TRAVEL,true))return;
+  S.loc=id;S.talk=null;arrive();
+}
+function searchResult(){
+  const t=S.t,L=S.loc;
+  if(L==='home')return {text:'你翻出抽屉里的派送单底联。三天前，你往码头3号仓库送过一个死沉的包裹，签收栏里只有一个潦草的「许」字。',clue:'c_package'};
+  if(L==='diner')return t<720?{text:'桌上有份今天的早报。社会版角落里写着：「港兴物流拖欠工资三个月，工人聚集讨薪」。',clue:'c_bankrupt'}:{text:'早上的报纸已经被人拿走了。蒸笼还在冒气，没有别的发现。'};
+  if(L==='port'){
+    if(t<540||t>=1260)return {text:'大楼的玻璃门锁着，值班保安在打瞌睡。'};
+    if(where('xu',t)==='port')return {text:'你溜上五楼。港兴物流的门开着，许老板就在里间打电话。秘书拦住你：「快递放前台。」'};
+    return {text:'五楼港兴物流已经下班，门没锁。你在许老板的抽屉里翻到一份崭新的保单：3号仓库，火灾险，保额三千万，今天中午十二点生效。',clue:'c_policy'};
+  }
+  if(L==='bar'){
+    if(where('xu',t)==='bar')return {text:'你在角落坐下。隔壁卡座的许老板压低声音打电话：「银行那边再拖一天……过了今晚，就全解决了。」',clue:'c_bankrupt'};
+    return {text:'酒保在擦杯子，里屋传来洗牌声。没听到什么有用的。'};
+  }
+  if(L==='wh'){
+    if(t<1080)return {text:'铁门锁着。后门的泥地上有几道新鲜的大车轮印，一直延伸到路边。'};
+    if(t<1320)return {text:'阿杰守在仓库门口，一看见你就骂：「看什么看，滚远点！」你没法靠近。'};
+    if(S.door)return {text:'后门紧闭，你靠近不了货车。车斗盖着帆布，飘出一股刺鼻的化学味。'};
+    if(t<1380)return {text:'你绕到后面，从高窗的缝里往里看：几十个铁桶整整齐齐码在地上，桶身印着骷髅和火焰，刺鼻的气味熏得你直流眼泪。',clue:'c_chem'};
+    return {text:'你刚摸到后门，一只手从背后捂住了你的嘴。许老板的人……眼前一黑。',ko:true};
+  }
+  return {text:'没有发现。'};
+}
+function doSearch(){
+  if(S.busy||S.over)return;
+  const r=searchResult();
+  if(!spend(SEARCH))return;
+  feed('sys',r.text);
+  if(r.clue)learn(r.clue);
+  if(r.ko){S.t=END;render();boom();return}
+  render();
+}
+function doWait(){if(S.busy||S.over)return;feed('sys','你在原地等了一会儿。');spend(WAIT)}
+
+function allowed(id,tr){const n=NPCS[id],K=M.known;return n.secrets.filter(s=>s.req(K,tr))}
+function npcPrompt(id,msg){
+  const n=NPCS[id],tr=S.trust[id];
+  const now=allowed(id,tr),next=allowed(id,clamp(tr+1)).filter(s=>!now.includes(s));
+  const said=S.said[id].map(c=>CLUES[c].t);
+  const decs=n.decisions.filter(d=>d.req(M.known));
+  const line=s=>'- '+s.id+'：'+s.line;
+  const hist=S.hist[id].slice(-8).map(h=>'玩家：'+h.u+'\n'+n.name+'：'+h.a).join('\n');
+  return `你在扮演一款中文时间循环解谜游戏里的NPC。只输出一个JSON对象，不要任何别的文字。
+
+【世界】海边小城临港，12月31日跨年夜。老街上有：出租屋、周记粥铺（周姨开的）、港务大楼（港务局安全办在三楼，港兴物流在五楼）、海潮酒吧、码头3号仓库。
+【你的角色】${n.name}（${n.role}）：${n.persona}
+【此刻】${fmt(S.t)}，地点：${LOC[S.loc].name}。说话的人是快递员林默。你对他的信任度：${tr}/3。
+
+【你现在可以透露的秘密】只有当玩家的话题自然引到这里时才透露；一次最多透露一条；用你自己的口吻说，不要照抄原句：
+${now.length?now.map(line).join('\n'):'（无）'}
+【只有当这句话让你更信任他（trust_delta=1）时才可以透露的秘密】
+${next.length?next.map(line).join('\n'):'（无）'}
+${said.length?'【本次对话你已经说过的】'+said.join('、')+'\n':''}【你可以做出的决定】只有玩家真正说服了你才做：
+${decs.length?decs.map(d=>'- '+d.id+'：'+d.desc).join('\n'):'（无）'}
+
+【规则】
+1. 你不知道时间在循环。如果玩家说出了他本不可能知道的事（你的隐私、还没发生的事），表现出震惊或怀疑；说中心事可能让你更信任他，也可能让你更警惕。
+2. 上面没有列出的事情，你要么不知道，要么绝不会说：含糊过去、否认或转移话题。不要编造新的人名、地点、案情。可以聊日常、表达情绪。
+3. 如果你的台词说出了某条秘密的内容，必须把它的id放进reveal。
+4. 台词口语化，1到3句，不超过80个汉字。可以用一个很短的动作描写，放在括号里。
+5. 玩家礼貌、真诚、说中你的心事：trust_delta=1；冒犯、威胁、胡言乱语：-1；否则0。
+${hist?'\n【本次对话记录】\n'+hist+'\n':''}
+玩家刚刚说：「${msg}」
+
+输出格式：{"reply":"台词","mood":"两个字的情绪","trust_delta":0,"reveal":[],"decision":null}`;
+}
+function offline(id,msg){
+  const n=NPCS[id],K=M.known,tr=S.trust[id];
+  const d=/谢|您好|你好|阿姨|姐|麻烦|请|辛苦|帮/.test(msg)?1:/滚|傻|蠢|闭嘴|废物/.test(msg)?-1:0;
+  const nt=clamp(tr+d);
+  for(const x of n.decisions)if(x.req(K)&&x.kw.some(w=>msg.includes(w)))return {reply:x.line,mood:'动摇',trust_delta:d,reveal:[],decision:x.id};
+  for(const s of n.secrets)if(!S.said[id].includes(s.id)&&s.req(K,nt)&&s.kw.some(w=>msg.includes(w)))return {reply:s.line,mood:d>0?'放松':'犹豫',trust_delta:d,reveal:[s.id],decision:null};
+  return {reply:n.idle[(S.hist[id].length+msg.length)%n.idle.length],mood:d>0?'缓和':d<0?'不悦':'平常',trust_delta:d,reveal:[],decision:null};
+}
+const HIDE=['not_granted','sampling_disabled','not_declared','capability_disabled','capability_removed'];
+async function send(e){
+  e.preventDefault();
+  const msg=$('sayIn').value.trim();
+  if(!msg||!S.talk||S.busy||S.over)return;
+  const id=S.talk,n=NPCS[id];
+  $('sayIn').value='';feed('me',msg,'你');S.busy=true;render();
+  const box=feed('npc','……',n.name);let r=null;
+  if(sampleFn&&aiState==='on'){
+    try{r=await sampleFn.json(npcPrompt(id,msg),{modelTier:'quick',cache:false})}
+    catch(err){
+      const c=err&&err.code;
+      if(HIDE.includes(c)){aiState='off';feed('sys','AI 对话不可用，已切换到关键词模式。')}
+      else if(c==='rate_limited')feed('sys','AI 调用太频繁了，这句先用关键词模式回答。');
+      else feed('sys','AI 这次没有回应，先用关键词模式回答。');
+    }
+  }
+  if(!r||typeof r!=='object'||typeof r.reply!=='string'||!r.reply.trim())r=offline(id,msg);
+  apply(id,msg,r,box);
+  S.busy=false;
+  if(!S.over)spend(TALK);
+  render();
+}
+function apply(id,msg,r,box){
+  const n=NPCS[id];
+  box.querySelector('p').textContent=String(r.reply).slice(0,300);
+  if(r.mood){const m=document.createElement('em');m.textContent=String(r.mood).slice(0,6);box.querySelector('b').append(m)}
+  const d=Math.max(-1,Math.min(1,Math.round(Number(r.trust_delta)||0)));
+  S.trust[id]=clamp(S.trust[id]+d);
+  S.hist[id].push({u:msg,a:String(r.reply).slice(0,300)});
+  for(const cid of Array.isArray(r.reveal)?r.reveal:[]){
+    const s=n.secrets.find(x=>x.id===cid);
+    if(s&&s.req(M.known,S.trust[id])&&!S.said[id].includes(cid)){S.said[id].push(cid);learn(cid)}
+  }
+  if(r.decision){const x=n.decisions.find(q=>q.id===r.decision);if(x&&x.req(M.known))decide(x)}
+}
+function decide(x){
+  if(x.id==='refuse_door'){S.door=true;feed('sys','阿杰答应今晚不开后门。……可是，许老板会就此罢手吗？')}
+  else if(x.id==='inspect')finish('inspect');
+  else if(x.id==='call_off')finish('calloff');
+}
+
+function modal(html,cls){const m=$('modal'),b=$('mbox');b.className='box '+(cls||'');b.innerHTML=html;m.hidden=false;m.classList.remove('flash');if(cls==='boom'){void m.offsetWidth;m.classList.add('flash')}const f=b.querySelector('button');if(f)f.focus()}
+function closeModal(){$('modal').hidden=true}
+function boom(){
+  if(S.over)return;S.over=true;S.talk=null;
+  const K=M.known;const lines=['远处的人群开始倒数：十、九、八……','码头方向亮起一团刺眼的白光。'];
+  if(S.door)lines.unshift('阿杰没有开门。可是十一点刚过，许老板的人撬开了后门。');
+  if(K.c_jie_job)lines.push('最后一刻，你想起了提着保温桶站在仓库门口的周姨。');
+  const found=S.found.map(c=>'<li>'+esc(CLUES[c].t)+'</li>').join('');
+  M.loops++;save();
+  modal('<h2>23:59</h2><p>'+esc(lines.join('\n'))+'</p>'+(found?'<p>这一轮你记住了：</p><ul>'+found+'</ul>':'<p>这一轮你没有新的发现。也许该换个地方、换个时间，或者换个问法。</p>')+'<p>记忆会跟着你回去。</p><div class="row"><button class="go" id="wakeBtn" type="button">再次醒来</button></div>','boom');
+  $('wakeBtn').onclick=()=>{closeModal();newLoop();wake()};
+  render();
+}
+function finish(kind){
+  S.over=true;S.talk=null;M.done=true;save();
+  const n=Object.keys(M.known).length,tail=M.known.c_package?'\n\n可你忘不了三天前送到3号仓库的那个包裹。签收人姓许……那里面装的到底是什么？':'';
+  const txt=kind==='inspect'
+    ?fmt(S.t)+'，苏晴挂掉电话，抓起外套就往码头跑。\n二十分钟后，警车和消防车把3号仓库团团围住。货车刚到后门，就被拦了个正着。许老板被带上警车时，脸白得像纸。\n周姨站在警戒线外，阿杰低着头走过去，接过那碗已经凉了的粥。\n\n00:00。烟花在海面上炸开。这一次，只有烟花。\n\n人群里，苏晴回头看了你很久：「……我们是不是，在哪儿见过？」'
+    :'许老板瘫坐在椅子上，拨通一个电话：「货不要了，拉走，全部拉走。」\n\n00:00。烟花照亮了整条老街，周记粥铺还亮着灯。\n你闭上眼，等着闹钟、等着海鸥、等着早上七点。\n再睁开眼，窗外是1月1日的太阳。';
+  modal('<h2>零点之后</h2><p>'+esc(txt+tail)+'</p><p>第一章 · 完　|　用了 '+M.loops+' 次循环，发现线索 '+n+' / '+ORDER.length+'</p><div class="row"><button class="go" id="againBtn" type="button">清空记忆，重新开始</button><button id="stayBtn" type="button">留在这一刻</button></div>');
+  $('againBtn').onclick=()=>{closeModal();hardReset()};
+  $('stayBtn').onclick=closeModal;
+  render();
+}
+function wake(){
+  $('feed').innerHTML='';
+  const l=M.loops;
+  feed('loop','第 '+l+' 次循环');
+  feed('sys',l===1?'闹钟响了。12月31日，跨年夜。窗外的海鸥吵得要命，楼下煎饼摊在吆喝。今天要送的件不多，也许能早点收工。':l===2?'闹钟又响了。同样的海鸥，同样的吆喝声。手机上写着：12月31日。\n……昨晚那团白光不是梦。':'第 '+l+' 次了。你闭着眼都能背出楼下煎饼摊的每一句吆喝。还剩 17 个小时。');
+  arrive();
+}
+function hardReset(){M={loops:1,known:{},sights:{},done:false,intro:true};save();newLoop();wake()}
+function intro(){
+  modal('<h2>零点之前</h2><p>12月31日，海边小城临港。\n你是快递员林默。今晚 23:59，码头3号仓库会发生一场大爆炸，整条老街化为火海。\n然后你会在早上 7:00 醒来：同一天，同样的海鸥，同一场爆炸。</p><ul><li>点街景里的建筑或下方按钮，在五个地点之间移动（30分钟）</li><li>调查地点（30分钟）。和人说话时直接打字，说什么都行（每句10分钟）</li><li>每个人都有自己的作息，也藏着秘密。信任够了、问对了，才会开口</li><li>循环会重置一切，只有「记忆笔记本」会保留。用上一轮知道的事打动这一轮的人</li></ul><p>对话由 Claude 实时扮演 NPC，第一次开口时会请你允许使用 Claude；不允许也能玩（关键词模式）。</p><div class="row"><button class="go" id="startBtn" type="button">睁开眼睛</button></div>');
+  $('startBtn').onclick=()=>{M.intro=true;save();closeModal()};
+}
+
+async function wall(){
+  const v=$('wallIn').value.trim();if(!v||!sampleFn||aiState!=='on')return;
+  const out=$('wallOut');out.textContent='推理墙正在思考……';$('wallBtn').disabled=true;
+  const known=Object.keys(M.known).map(c=>'- '+CLUES[c].t+'：'+CLUES[c].d).join('\n')||'（还没有）';
+  try{
+    const r=await sampleFn.json(`你是时间循环解谜游戏《零点之前》的「推理墙」裁判。
+【完整真相】（绝不能把玩家还不知道的部分告诉他，包括未知的人名、数字、物品）
+${TRUTH}
+【玩家笔记本里已有的线索】
+${known}
+【玩家的推理】「${v}」
+请评估：score 为0到3（0=方向错误，1=沾边，2=大体正确但缺关键环节，3=完整正确且知道怎么阻止）。verdict：一句话评价，不超过40字。hint：一句提示，告诉他下一步该去哪、找谁、在什么时间，不超过40字，不得包含他未知的具体事实。
+只输出JSON：{"score":0,"verdict":"","hint":""}`,{modelTier:'default',cache:false});
+    const sc=Math.max(0,Math.min(3,Math.round(Number(r&&r.score)||0)));
+    out.innerHTML='';
+    const s=document.createElement('div');s.className='score';s.textContent='接近程度 '+'●'.repeat(sc)+'○'.repeat(3-sc);
+    const a=document.createElement('p');a.textContent=String(r&&r.verdict||'');
+    const b=document.createElement('p');b.style.color='var(--mint)';b.textContent=r&&r.hint?'提示：'+r.hint:'';
+    out.append(s,a,b);
+  }catch(err){
+    const c=err&&err.code;
+    if(HIDE.includes(c)){aiState='off';render()}
+    out.textContent=c==='rate_limited'?'调用太频繁，稍后再试。':'推理墙这次没有回应，请再试一次。';
+  }
+  $('wallBtn').disabled=false;
+}
+
+const SKY=[[420,'#f0956a','#ffd8a6'],[600,'#4a8fd8','#bcdcf7'],[960,'#5a8ccc','#cfe1f2'],[1080,'#d9684f','#f4bd6a'],[1170,'#33285a','#a94b74'],[1260,'#0b1532','#1f2d58'],[1440,'#050a1a','#121c3a']];
+function lerpC(a,b,f){const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));const A=p(a),B=p(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*f).toString(16).padStart(2,'0')).join('')}
+function skyAt(t){for(let i=0;i<SKY.length-1;i++){const [a,c1,c2]=SKY[i],[b,d1,d2]=SKY[i+1];if(t>=a&&t<=b){const f=(t-a)/(b-a);return [lerpC(c1,d1,f),lerpC(c2,d2,f)]}}return [SKY[0][1],SKY[0][2]]}
+const STARS=Array.from({length:40},(_,i)=>{let s=(i+1)*48271%2147483647;const x=s%1200;s=s*16807%2147483647;return [x,s%170,1+(s%3)/2]});
+function draw(){
+  const t=S.t,night=t>=1110,[c1,c2]=skyAt(t),sh=c=>night?lerpC(c,'#0b1430',.55):c;
+  const win=night?'#ffc56b':'#a9cbea',wo=night?.92:.6;
+  const wins=(x,y,cols,rows,w,h,gx,gy,seed)=>{let o='';for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){const lit=!night||(r*7+c*3+seed)%5!==0;o+=`<rect x="${x+c*gx}" y="${y+r*gy}" width="${w}" height="${h}" rx="2" fill="${lit?win:'#1b2748'}" opacity="${lit?wo:.9}"/>`}return o};
+  const g=(id,inner)=>`<g class="b" data-loc="${id}"><title>${LOC[id].name}</title>${inner}</g>`;
+  let s=`<defs><linearGradient id="gs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient><linearGradient id="gw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${lerpC(c2,'#0a1a3a',.55)}"/><stop offset="1" stop-color="#050c22"/></linearGradient></defs><rect width="1200" height="320" fill="url(#gs)"/>`;
+  if(!night){const f=(t-420)/690;s+=`<circle cx="${80+f*1040}" cy="${200-Math.sin(f*Math.PI)*165}" r="26" fill="#fff3c4" opacity=".92"/>`}
+  else{s+=STARS.map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" opacity=".7"/>`).join('')+`<circle cx="1060" cy="58" r="18" fill="#f3f0e0"/><circle cx="1068" cy="52" r="16" fill="${c1}"/>`}
+  s+=`<path d="M0 250V196h50v-22h40v30h60v-40h30v58h90v-26h50v-44h40v70h120v-34h70v24h120v-54h40v54h110v-30h60v40h90v-60h50v40h90v66z" fill="${lerpC(c2,'#0b1532',.5)}" opacity=".55"/>`;
+  s+=`<rect y="248" width="1200" height="16" fill="#1a2440"/><rect y="264" width="1200" height="56" fill="url(#gw)"/>`;
+  for(let i=0;i<9;i++)s+=`<rect x="${40+i*135}" y="${284+(i%3)*9}" width="${50+(i%4)*12}" height="2" fill="#fff" opacity=".12"/>`;
+  s+=g('home',`<rect x="34" y="62" width="182" height="10" fill="${sh('#8d7a66')}"/><rect x="160" y="38" width="32" height="24" fill="${sh('#6f6252')}"/><rect x="40" y="72" width="170" height="178" fill="${sh('#b9a58c')}"/><rect x="40" y="72" width="22" height="178" fill="#000" opacity=".12"/>${wins(70,88,4,5,22,20,36,32,1)}<rect x="110" y="222" width="30" height="28" fill="${sh('#5a4a3c')}"/>`);
+  let aw='';for(let i=0;i<8;i++)aw+=`<rect x="${250+i*21.25}" y="178" width="21.25" height="18" fill="${i%2?'#fff4e0':'#ff8f3c'}"/>`;
+  s+=g('diner',`<rect x="250" y="165" width="170" height="85" fill="${sh('#e8dcc6')}"/>${aw}<path d="M250 196h170l-6 8H256z" fill="#000" opacity=".15"/><rect x="272" y="143" width="126" height="26" rx="3" fill="#b3261e"/><text x="335" y="162" text-anchor="middle" font-size="17" fill="#fff">周记粥铺</text><rect x="268" y="208" width="66" height="36" fill="${win}" opacity="${wo}"/><rect x="350" y="208" width="34" height="42" fill="${sh('#6b4a33')}"/><path class="bob" d="M300 140q-8-12 0-24q8-12 0-24" stroke="#fff" stroke-width="3" fill="none" opacity=".35"/>`);
+  s+=g('port',`<rect x="460" y="40" width="180" height="210" fill="${sh('#8fa3b8')}"/><rect x="460" y="40" width="26" height="210" fill="#000" opacity=".12"/><line x1="622" y1="40" x2="622" y2="4" stroke="#ccc" stroke-width="2"/><rect x="623" y="5" width="22" height="13" fill="#d33"/>${wins(492,56,5,6,20,18,28,28,3)}<rect x="500" y="222" width="100" height="24" rx="3" fill="#203a5c"/><text x="550" y="240" text-anchor="middle" font-size="15" fill="#fff">港务大楼</text>`);
+  s+=g('bar',`<rect x="680" y="140" width="150" height="110" fill="${sh('#3a3550')}"/><rect x="694" y="158" width="122" height="34" rx="6" fill="#140f24" stroke="#ff5fa2" stroke-width="2" opacity="${night?1:.8}"/><text x="755" y="183" text-anchor="middle" font-size="22" fill="${night?'#ff8cc0':'#ff5fa2'}">海潮</text><rect x="696" y="204" width="44" height="30" fill="${win}" opacity="${wo*.7}"/><rect x="770" y="206" width="34" height="44" fill="${sh('#241f33')}"/>`);
+  const truckIn=t>=1320&&!S.door;
+  s+=g('wh',`<path d="M872 152Q990 100 1108 152z" fill="${sh('#55635f')}"/><rect x="880" y="150" width="220" height="100" fill="${sh('#6f7f7a')}"/><text x="912" y="210" font-size="54" fill="#ffd166" font-family="ZCOOL QingKe HuangYou,sans-serif">3</text><rect x="960" y="186" width="90" height="64" fill="${truckIn?'#0b0b10':sh('#4b5753')}"/>${truckIn?'<rect x="972" y="214" width="66" height="30" fill="#7b8794"/><rect x="972" y="204" width="24" height="14" fill="#9aa5b1"/>':[0,1,2,3,4].map(i=>`<line x1="960" y1="${196+i*12}" x2="1050" y2="${196+i*12}" stroke="#000" opacity=".2"/>`).join('')}<path d="M1140 250V60h8v190M1144 64h56M1144 64l-40 30M1196 64v40" stroke="${sh('#e2b33c')}" stroke-width="5" fill="none"/>`);
+  const lab={home:125,diner:335,port:550,bar:755,wh:990};
+  for(const id in lab)s+=`<text x="${lab[id]}" y="306" text-anchor="middle" font-size="19" fill="${id===S.loc?'#ffa940':'#dfe6f7'}" font-weight="${id===S.loc?700:400}">${LOC[id].name}</text>`;
+  const pin={home:[125,30],diner:[335,130],port:[550,30],bar:[755,128],wh:[990,96]}[S.loc];
+  s+=`<g transform="translate(${pin[0]} ${pin[1]})"><g class="bob"><path d="M0 0C-12-16-12-30 0-30C12-30 12-16 0 0z" fill="#ffa940" stroke="#1a1000" stroke-width="2"/><circle cy="-19" r="5" fill="#1a1000"/></g></g>`;
+  $('sky').innerHTML=s;
+}
+
+function render(){
+  const t=S.t;
+  $('clock').textContent=fmt(t);
+  $('loopNo').textContent='第 '+M.loops+' 次循环 · 12月31日';
+  $('dayBar').style.width=((t-START)/(END-START)*100)+'%';
+  $('left').innerHTML='距离爆炸 <b>'+fmt(END-t)+'</b>';
+  $('aiChip').textContent=aiState==='on'?'AI 对话：已连接':aiState==='off'?'关键词模式（AI 不可用）':'AI 连接中…';
+  $('aiChip').className='chip'+(aiState==='on'?' on':'');
+  draw();
+  $('travel').innerHTML=LOCS.map(l=>`<button type="button" data-loc="${l.id}" class="${l.id===S.loc?'cur':''}" ${S.busy||S.over?'disabled':''}>${l.name}<small>${l.id===S.loc?'你在这里':'步行 30 分钟'}</small></button>`).join('');
+  const L=LOC[S.loc];$('locName').textContent=L.name;$('locDesc').textContent=L.desc+extra();
+  const ps=present(S.loc,t);
+  $('people').innerHTML=ps.length?ps.map(id=>{const n=NPCS[id],tr=S.trust[id];return `<button type="button" class="person${S.talk===id?' sel':''}" data-npc="${id}"><span class="ava" style="background:${n.color}">${n.name[0]}</span><span><b>${n.name}</b><small>${n.role}</small><br><span class="dots" title="信任度">${'●'.repeat(tr)}${'○'.repeat(3-tr)}</span></span></button>`}).join(''):'<span class="hint">这里现在没有人。</span>';
+  const lock=S.busy||S.over;
+  $('searchBtn').disabled=lock;$('waitBtn').disabled=lock;
+  const talking=S.talk&&!S.over;
+  $('sayIn').disabled=!talking||S.busy;$('sayBtn').disabled=!talking||S.busy;
+  $('sayIn').placeholder=S.over?'这一轮结束了':talking?'对'+NPCS[S.talk].name+'说……（直接打字，说什么都行）':ps.length?'先点一个人再说话':'这里没有人可以说话';
+  const known=ORDER.filter(c=>M.known[c]);
+  $('chips').innerHTML=known.length&&talking?'<span>提起：</span>'+known.map(c=>`<button type="button" data-clue="${c}">${CLUES[c].t}</button>`).join(''):'';
+  $('clueCount').textContent=known.length+' / '+ORDER.length;
+  $('clues').innerHTML=(known.map(c=>`<li class="${S.found.includes(c)?'new':''}"><b>${CLUES[c].t}</b>${CLUES[c].d}</li>`).join('')||'<li class="lock">还是一片空白。去看看、去问问。</li>')+(known.length<ORDER.length?`<li class="lock">还有 ${ORDER.length-known.length} 条线索没有发现</li>`:'');
+  const sl=[];for(const id in NPCS){const r=M.sights[id];if(!r)continue;for(const loc in r){const [a,b]=r[loc];sl.push(`<li><b>${NPCS[id].name}</b>${LOC[loc].name} · ${a===b?fmt(a):fmt(a)+'–'+fmt(b)}</li>`)}}
+  $('sights').innerHTML=sl.join('')||'<li>还没有记录。</li>';
+  $('wallCard').hidden=aiState==='off';
+  $('wallBtn').disabled=aiState!=='on';
+}
+
+$('sky').addEventListener('click',e=>{const b=e.target.closest('[data-loc]');if(b)travel(b.dataset.loc)});
+$('travel').addEventListener('click',e=>{const b=e.target.closest('[data-loc]');if(b)travel(b.dataset.loc)});
+$('people').addEventListener('click',e=>{const b=e.target.closest('[data-npc]');if(b&&!S.over){S.talk=b.dataset.npc;render();$('sayIn').focus()}});
+$('chips').addEventListener('click',e=>{const b=e.target.closest('[data-clue]');if(b){const i=$('sayIn');i.value=(i.value?i.value+' ':'')+CLUES[b.dataset.clue].ask;i.focus()}});
+$('sayForm').addEventListener('submit',send);
+$('searchBtn').addEventListener('click',doSearch);
+$('waitBtn').addEventListener('click',doWait);
+$('wallBtn').addEventListener('click',wall);
+$('helpBtn').addEventListener('click',intro);
+$('resetBtn').addEventListener('click',()=>{modal('<h2>清空记忆？</h2><p>笔记本、行踪记录和循环次数都会消失，回到第一次醒来的那个早上。</p><div class="row"><button class="go" id="yesBtn" type="button">清空并重新开始</button><button id="noBtn" type="button">算了</button></div>');$('yesBtn').onclick=()=>{closeModal();hardReset()};$('noBtn').onclick=closeModal});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('modal').hidden&&!S.over&&!$('wakeBtn'))closeModal()});
+
+load();newLoop();
+const hot=window.claude&&window.claude.hot;
+if(hot&&hot.snapshot)try{hot.snapshot(()=>({M,S}))}catch(e){}
+const hd=hot&&hot.data;
+if(hd&&hd.S&&hd.M){M=hd.M;S=hd.S;S.busy=false;render();feed('sys','（页面已更新，继续你的这一天。）')}else wake();
+if(!M.intro)intro();
+if(window.claude&&typeof window.claude.use==='function'){
+  window.claude.use('sample').then(f=>{sampleFn=f;aiState=f?'on':'off';render()}).catch(()=>{aiState='off';render()});
+}else{aiState='off';render()}
+}
+</script>
+</body>
+</html>
